@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ArrowDownRight, FolderGit2, Mail } from 'lucide-react';
+import { FolderGit2, Mail } from 'lucide-react';
 import { motion, MotionConfig } from 'motion/react';
 import { generateSchemaGraphJsonLd, getSiteData } from './lib/seoEngine';
 import { applyProfileMetaTagsToDocument, applyStructuredDataToDocument } from './lib/seo';
@@ -210,15 +210,6 @@ export default function App() {
                   >
                     <Mail className="h-4 w-4" />
                     <span>Email Wayne</span>
-                  </motion.a>
-
-                  <motion.a
-                    href="#socials"
-                    whileTap={{ scale: 0.97 }}
-                    className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 min-h-[44px] text-sm font-medium rounded-xl bg-black/[0.05] dark:bg-white/[0.08] text-slate-900 dark:text-white hover:bg-black/[0.09] dark:hover:bg-white/[0.12] transition-colors whitespace-nowrap"
-                  >
-                    <span>Social Accounts</span>
-                    <ArrowDownRight className="h-4 w-4" />
                   </motion.a>
 
                   <motion.button
