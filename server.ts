@@ -121,7 +121,18 @@ function renderPublicProfileHtml(data: UserSiteData, baseUrl: string): string {
 
 async function startServer() {
   const app = express();
-  const siteData = getSiteData();
+
+  function getUpdatedAt(): string {
+    try {
+      return fs
+        .statSync(path.resolve(process.cwd(), 'src/data/profile.ts'))
+        .mtime.toISOString();
+    } catch {
+      return new Date().toISOString();
+    }
+  }
+
+  const siteData = getSiteData(getUpdatedAt());
 
   app.get('/api/profile', (_req, res) => {
     res.json({ data: siteData });
@@ -143,7 +154,10 @@ async function startServer() {
 
   app.get('/robots.txt', (req, res) => {
     const baseUrl = resolveBaseUrl(req);
-    res.type('text/plain').send(`User-agent: *\nAllow: /\nSitemap: ${baseUrl}/sitemap.xml\n`);
+    res
+      .type('text/plain')
+      .set('Cache-Control', 'public, max-age=3600')
+      .send(`User-agent: *\nAllow: /\nSitemap: ${baseUrl}/sitemap.xml\n`);
   });
 
   app.get('/sitemap.xml', (req, res) => {
@@ -155,17 +169,20 @@ async function startServer() {
   <url>
     <loc>${escapeHtml(baseUrl)}/</loc>
     <lastmod>${escapeHtml(lastmod)}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
   </url>
   <url>
     <loc>${escapeHtml(baseUrl)}/u/${escapeHtml(slug)}</loc>
     <lastmod>${escapeHtml(lastmod)}</lastmod>
-  </url>
-  <url>
-    <loc>${escapeHtml(baseUrl)}/@${escapeHtml(slug)}</loc>
-    <lastmod>${escapeHtml(lastmod)}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
   </url>
 </urlset>`;
-    res.type('application/xml').send(xml);
+    res
+      .type('application/xml')
+      .set('Cache-Control', 'public, max-age=3600')
+      .send(xml);
   });
 
   const handleProfileRoute = (req: express.Request, res: express.Response) => {
@@ -180,6 +197,12 @@ async function startServer() {
         .send(
           `<!doctype html><html lang="en" class="dark"><head><meta charset="UTF-8" /><title>Not found</title><style>body{font-family:system-ui,sans-serif;background:#050507;color:#f5f5f7;max-width:520px;margin:80px auto;padding:0 24px}a{color:#0a84ff}</style></head><body><h1>Profile not found</h1><p><a href="/">Go to @${escapeHtml(activeSlug)}</a></p></body></html>`
         );
+      return;
+    }
+
+    // Canonicalize /@slug to /u/slug with a permanent redirect to avoid duplicate content.
+    if (req.path.startsWith('/@')) {
+      res.redirect(301, `${baseUrl}/u/${activeSlug}`);
       return;
     }
 
@@ -216,12 +239,12 @@ async function startServer() {
       const seoHtml = injectSeoIntoIndexHtml(rawHtml, siteData, baseUrl);
       res.status(200).type('text/html').send(seoHtml);
     });
-    app.use(express.static(distDir));
+    app.use(express.static(distDir, { maxAge: '1d', etag: true }));
     app.get('*', (req, res) => {
       const baseUrl = resolveBaseUrl(req);
       const rawHtml = fs.readFileSync(path.join(distDir, 'index.html'), 'utf-8');
       const seoHtml = injectSeoIntoIndexHtml(rawHtml, siteData, baseUrl);
-      res.status(200).type('text/html').send(seoHtml);
+      res.status(404).type('text/html').send(seoHtml);
     });
   }
 

@@ -32,11 +32,11 @@ export function escapeHtml(str: string): string {
     .replace(/'/g, '&#39;');
 }
 
-export function getSiteData(): UserSiteData {
+export function getSiteData(updatedAt?: string): UserSiteData {
   return {
     profile: PROFILE_CONFIG,
     socials: SOCIAL_ACCOUNTS,
-    updatedAt: '2026-11-26T00:00:00.000Z',
+    updatedAt: updatedAt ?? new Date().toISOString(),
   };
 }
 
@@ -56,7 +56,7 @@ export function generatePersonJsonLd(
     ? profile.avatarImage
     : `${cleanBase}${profile.avatarImage.startsWith('/') ? '' : '/'}${profile.avatarImage}`;
 
-  return {
+  const person: Record<string, unknown> = {
     '@type': 'Person',
     '@id': `${cleanBase}/#person`,
     name: profile.fullName,
@@ -71,6 +71,12 @@ export function generatePersonJsonLd(
     },
     sameAs: socials.map((s) => s.url),
   };
+
+  if (profile.jobTitle) {
+    person.jobTitle = profile.jobTitle;
+  }
+
+  return person;
 }
 
 export function generateSchemaGraphJsonLd(
@@ -127,6 +133,7 @@ export function generateSeoHeadHtml(
   return [
     `<title>${escapeHtml(title)}</title>`,
     `<link rel="canonical" href="${escapeHtml(`${cleanBase}/`)}" />`,
+    `<link rel="sitemap" type="application/xml" href="${escapeHtml(`${cleanBase}/sitemap.xml`)}" />`,
     metaTagsHtml,
     `<script type="application/ld+json">\n${jsonLdString}\n</script>`,
   ].join('\n');

@@ -53,7 +53,7 @@ test('generatePersonJsonLd returns the simplified Person node with the new avata
 });
 
 test('generateSchemaGraphJsonLd emits the simplified WebSite, ProfilePage, and Person graph', () => {
-  const data = getSiteData();
+  const data = getSiteData('2026-11-26T00:00:00.000Z');
   const graphDoc = generateSchemaGraphJsonLd(data, SITE_URL);
 
   assert.equal(graphDoc['@context'], 'https://schema.org');
@@ -89,7 +89,7 @@ test('generateSchemaGraphJsonLd emits the simplified WebSite, ProfilePage, and P
 });
 
 test('generateSchemaGraphJsonLd omits fields that are not in the simplified schema', () => {
-  const base = getSiteData();
+  const base = getSiteData('2026-11-26T00:00:00.000Z');
   const graphDoc = generateSchemaGraphJsonLd(
     {
       ...base,
@@ -103,7 +103,9 @@ test('generateSchemaGraphJsonLd omits fields that are not in the simplified sche
     SITE_URL
   );
   const serialized = JSON.stringify(graphDoc);
-  assert.ok(!serialized.includes('jobTitle'));
+  // jobTitle is a valid Person property and is intentionally included
+  assert.ok(serialized.includes('jobTitle'));
+  // affiliation is not a standard Person property and should be omitted
   assert.ok(!serialized.includes('affiliation'));
   assert.ok(!serialized.includes('contactPoint'));
   assert.ok(!serialized.includes('publisher'));

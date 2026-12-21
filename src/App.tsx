@@ -1,8 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { FolderGit2, Mail } from 'lucide-react';
 import { motion, MotionConfig } from 'motion/react';
-import { generateSchemaGraphJsonLd, getSiteData } from './lib/seoEngine';
-import { applyProfileMetaTagsToDocument, applyStructuredDataToDocument } from './lib/seo';
+import { getSiteData } from './lib/seoEngine';
 import { extractGitHubUsername, GitHubDashboardPayload } from './lib/github';
 import { ThemeToggle } from './components/ThemeToggle';
 import { IosSocialList } from './components/IosSocialList';
@@ -54,10 +53,6 @@ export default function App() {
     localStorage.setItem(THEME_KEY, theme);
   }, [theme]);
 
-  useEffect(() => {
-    applyProfileMetaTagsToDocument(profile, { socials });
-    applyStructuredDataToDocument(generateSchemaGraphJsonLd(SITE_DATA, window.location.origin));
-  }, [profile, socials]);
 
   const loadGitHubDashboard = useCallback(async (forceRefresh = false) => {
     if (forceRefresh) {
@@ -179,6 +174,9 @@ export default function App() {
                         src={profile.avatarImage}
                         alt={profile.fullName}
                         referrerPolicy="no-referrer"
+                        width={800}
+                        height={800}
+                        loading="lazy"
                         onError={() => setImgError(true)}
                         className="h-full w-full object-cover"
                       />

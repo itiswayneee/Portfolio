@@ -9,7 +9,6 @@ export default function handler(req: IncomingMessage, res: ServerResponse): void
   const lastmod = escapeHtml(updatedAt.split('T')[0]);
   const root = escapeHtml(`${baseUrl}/`);
   const profilePath = escapeHtml(`${baseUrl}/u/${slug}`);
-  const handlePath = escapeHtml(`${baseUrl}/@${slug}`);
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
@@ -20,12 +19,6 @@ export default function handler(req: IncomingMessage, res: ServerResponse): void
   </url>
   <url>
     <loc>${profilePath}</loc>
-    <lastmod>${lastmod}</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>${handlePath}</loc>
     <lastmod>${lastmod}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
